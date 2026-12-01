@@ -1,0 +1,698 @@
+/* =========================================================
+   Body Scent — shared theme (premium, minimal)
+   ใช้ร่วมกันทุกหน้า: product / order / admin / thankyou
+   ========================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Serif+Thai:wght@400;500;600&family=Noto+Sans+Thai:wght@300;400;500&display=swap");
+
+/* ---------- Tokens ---------- */
+:root {
+  /* พื้นหลัง: ขาว – ครีม – เบจเข้ม */
+  --bg: #fbf8f3;
+  --bg-soft: #f4eee3;
+  --bg-deep: #e6dac5;
+
+  /* ตัวอักษร (น้ำตาลเข้มนุ่ม ไม่ใช่ดำสนิท) */
+  --ink: #2e2822;
+  --ink-soft: #6b6155;
+  --ink-faint: #9a8f80;
+
+  /* สีเน้น: ทอง/บรอนซ์อ่อน */
+  --accent: #a2814f;
+  --accent-deep: #82653a;
+
+  /* เส้นบาง */
+  --line: #d9ccb6;
+  --line-strong: #8a7a64;
+
+  /* สี mood — ใช้เป็นจุดเล็กๆ เท่านั้น */
+  --mood-fresh: #2f5d4a;
+  --mood-sweet: #7a5a99;
+  --mood-confident: #3b4a5c;
+  --mood-romance: #c47070;
+
+  /* Type */
+  --font-display: "Cormorant Garamond", "Noto Serif Thai", Georgia, "Times New Roman", serif;
+  --font-body: "Noto Sans Thai", "Helvetica Neue", Arial, sans-serif;
+
+  /* Spacing */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-6: 6.5rem;
+
+  --container: 1120px;
+  --radius: 2px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 1rem;
+  line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.3s var(--ease);
+}
+
+a:hover {
+  color: var(--accent-deep);
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent-deep);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--bg-deep);
+}
+
+/* ---------- Typography ---------- */
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+}
+
+h3 {
+  font-size: 1.35rem;
+}
+
+p {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-soft);
+  max-width: 62ch;
+}
+
+.lead {
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-center p {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* เส้นทองใต้หัวข้อ */
+.rule {
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin: var(--space-3) 0;
+  background: var(--accent);
+  border: 0;
+}
+
+.text-center .rule {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- Layout ---------- */
+.container {
+  width: min(100% - 3rem, var(--container));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--space-6);
+}
+
+.section--soft {
+  background: var(--bg-soft);
+}
+
+.section-head {
+  margin-bottom: var(--space-5);
+}
+
+/* ---------- Header / Nav ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(251, 248, 243, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 76px;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav a {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  padding-block: 0.3rem;
+  border-bottom: 1px solid transparent;
+}
+
+.nav a:hover,
+.nav a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  padding-block: var(--space-6);
+  background: linear-gradient(180deg, var(--bg-soft), var(--bg));
+  border-bottom: 1px solid var(--line);
+}
+
+.hero p {
+  font-size: 1.1rem;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  padding: 0.85rem 2.2rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+}
+
+.btn:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.btn--solid {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.btn--solid:hover {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+}
+
+.btn--small {
+  padding: 0.55rem 1.4rem;
+  font-size: 0.875rem;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Filter bar ---------- */
+#filter-bar,
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+#filter-bar button,
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.2rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 300;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  cursor: pointer;
+  transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+#filter-bar button:hover,
+.filter-btn:hover {
+  color: var(--ink);
+}
+
+#filter-bar button.active,
+.filter-btn.active,
+#filter-bar button[aria-pressed="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+/* ---------- Mood dot (จุดสีเล็กๆ) ---------- */
+.mood-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+[data-mood="fresh"] {
+  --mood: var(--mood-fresh);
+}
+[data-mood="sweet"] {
+  --mood: var(--mood-sweet);
+}
+[data-mood="confident"] {
+  --mood: var(--mood-confident);
+}
+[data-mood="romance"] {
+  --mood: var(--mood-romance);
+}
+
+[data-mood] .mood-dot,
+.mood-dot[data-mood] {
+  background: var(--mood, var(--accent));
+}
+
+/* ---------- Product grid & card ---------- */
+#product-list,
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-5) var(--space-4);
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+
+.product-card__image {
+  aspect-ratio: 4 / 5;
+  margin-bottom: var(--space-3);
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.product-card__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-card__mood {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+}
+
+.product-card__name {
+  margin-bottom: 0.35rem;
+  font-size: 1.2rem;
+}
+
+.product-card__meta {
+  margin: 0 0 var(--space-1);
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+}
+
+.product-card__desc {
+  flex: 1;
+  margin-bottom: var(--space-2);
+  font-size: 0.925rem;
+}
+
+.price {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--accent-deep);
+}
+
+.product-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  padding: var(--space-5) 0;
+  text-align: center;
+  color: var(--ink-faint);
+}
+
+/* ---------- Forms (order page) ---------- */
+#orderForm,
+.form {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.field {
+  margin-bottom: var(--space-3);
+}
+
+label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.925rem;
+  color: var(--ink-soft);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 300;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color 0.3s var(--ease);
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--line-strong);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent-deep);
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-faint);
+}
+
+.field-error {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: #a4473f;
+}
+
+/* รายการสินค้าในออเดอร์ + ยอดรวม */
+#items {
+  margin-bottom: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.order-item__name {
+  color: var(--ink);
+}
+
+.order-item__qty {
+  width: 72px;
+  text-align: center;
+}
+
+.order-total,
+#total {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--accent-deep);
+}
+
+.order-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+/* ---------- Table (admin page) ---------- */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+}
+
+#ordersTable,
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+}
+
+#ordersTable th,
+#ordersTable td,
+.table th,
+.table td {
+  padding: 1rem 1.2rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+#ordersTable thead th,
+.table thead th {
+  font-weight: 500;
+  color: var(--ink-soft);
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+
+#ordersTable tbody tr:hover,
+.table tbody tr:hover {
+  background: var(--bg-soft);
+}
+
+/* ---------- Thank-you page ---------- */
+.thankyou {
+  max-width: 560px;
+  margin-inline: auto;
+  padding-block: var(--space-6);
+  text-align: center;
+}
+
+.thankyou p {
+  margin-inline: auto;
+}
+
+/* ---------- Notices ---------- */
+.notice {
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  font-size: 0.925rem;
+  color: var(--ink-soft);
+  background: var(--bg-soft);
+  border-left: 1px solid var(--accent);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding-block: var(--space-5);
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--ink-faint);
+  background: var(--bg-soft);
+  border-top: 1px solid var(--line);
+}
+
+.site-footer .brand {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+.site-footer p {
+  margin-inline: auto;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .section,
+  .hero {
+    padding-block: var(--space-5);
+  }
+
+  #product-list,
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4) var(--space-3);
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 0.975rem;
+  }
+
+  .container {
+    width: min(100% - 2rem, var(--container));
+  }
+
+  .section,
+  .hero {
+    padding-block: var(--space-4);
+  }
+
+  .section-head {
+    margin-bottom: var(--space-4);
+  }
+
+  .site-header .container {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: 0;
+    padding-block: var(--space-2);
+  }
+
+  .nav {
+    gap: var(--space-3);
+  }
+
+  #filter-bar,
+  .filter-bar {
+    gap: var(--space-1) var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  #product-list,
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .product-card__footer {
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  .product-card__footer .btn {
+    width: auto;
+  }
+
+  .order-item {
+    flex-wrap: wrap;
+  }
+
+  #ordersTable th,
+  #ordersTable td {
+    padding: 0.75rem;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

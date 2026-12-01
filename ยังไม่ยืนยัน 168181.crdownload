@@ -1,0 +1,309 @@
+/* ==========================================================
+   Body Scent — shared script (product / order / admin)
+   Each page is detected by the elements it contains,
+   so the same file can be loaded on every page.
+   ========================================================== */
+
+const ORDER_ENDPOINT =
+  'https://script.google.com/macros/s/AKfycbwYD-K2E-E6vDp_cizw3ae0Y2VaAXwlnAN8aH-n9A-7sG4pS16XyD_2Xg1DNikYqMCeuw/exec';
+
+const ORDERS_CSV_URL =
+  'https://docs.google.com/spreadsheets/d/e/2PACX-1vQaPgqYLHtVzS5ozbLRpaojI_fm9j64j_Ns28wzEykfn1GyKfYKlPCnmw3SL5RJGOiyzd9JvDN2C8xd/pub?gid=0&single=true&output=csv';
+
+const MOODS = [
+  { key: 'all', label: 'ทั้งหมด' },
+  { key: 'fresh', label: 'Fresh' },
+  { key: 'sweet', label: 'Sweet' },
+  { key: 'confident', label: 'Confident' },
+  { key: 'romance', label: 'Romance' }
+];
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (document.getElementById('product-list')) initProductPage();
+  if (document.getElementById('orderForm')) initOrderPage();
+  if (document.querySelector('#ordersTable tbody')) initAdminPage();
+});
+
+/* ---------- small helpers ---------- */
+
+function formatPrice(n) {
+  return Number(n).toLocaleString('th-TH') + ' บาท';
+}
+
+// Fill an element whether it is an input/textarea/select or a plain element.
+function setFieldValue(el, value) {
+  if (!el) return;
+  if ('value' in el) el.value = value;
+  else el.textContent = value;
+}
+
+function getFieldValue(el) {
+  if (!el) return '';
+  return ('value' in el ? el.value : el.textContent).trim();
+}
+
+/* ==========================================================
+   1) product.html — product cards + mood filter
+   ========================================================== */
+
+function initProductPage() {
+  const listEl = document.getElementById('product-list');
+  const filterEl = document.getElementById('filter-bar');
+  let products = [];
+  let activeMood = 'all';
+
+  function buildFilterBar() {
+    if (!filterEl) return;
+    filterEl.innerHTML = '';
+    MOODS.forEach(m => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'filter-btn';
+      btn.dataset.mood = m.key;
+      btn.textContent = m.label;
+      btn.addEventListener('click', () => setMood(m.key));
+      filterEl.appendChild(btn);
+    });
+  }
+
+  function setMood(mood) {
+    activeMood = mood;
+    if (filterEl) {
+      filterEl.querySelectorAll('button').forEach(btn => {
+        const on = btn.dataset.mood === mood;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    // keep the URL in sync so the filtered view can be shared
+    const url = new URL(window.location.href);
+    if (mood === 'all') url.searchParams.delete('mood');
+    else url.searchParams.set('mood', mood);
+    window.history.replaceState(null, '', url);
+    renderProducts();
+  }
+
+  function createCard(p) {
+    const card = document.createElement('article');
+    card.className = 'product-card';
+    card.dataset.mood = p.mood;
+
+    const media = document.createElement('div');
+    media.className = 'product-card__media';
+    const img = document.createElement('img');
+    img.src = p.image;
+    img.alt = p.name;
+    img.loading = 'lazy';
+    media.appendChild(img);
+
+    const name = document.createElement('h3');
+    name.className = 'product-card__name';
+    const dot = document.createElement('span');
+    dot.className = 'mood-dot';
+    name.appendChild(dot);
+    name.appendChild(document.createTextNode(p.name));
+
+    const meta = document.createElement('p');
+    meta.className = 'product-card__meta';
+    meta.textContent = p.size || (p.type === 'rollon' ? 'โรลออน' : '');
+
+    const price = document.createElement('p');
+    price.className = 'product-card__price';
+    price.textContent = formatPrice(p.price);
+
+    // item name sent to the order page = name + size (e.g. "... เล็ก 30ml")
+    const itemLabel = p.size ? `${p.name} ${p.size}` : p.name;
+    const orderUrl =
+      'order.html?item=' + encodeURIComponent(itemLabel) +
+      '&price=' + encodeURIComponent(p.price);
+
+    const btn = document.createElement('a');
+    btn.className = 'btn btn--bronze';
+    btn.href = orderUrl;
+    btn.textContent = 'สั่งซื้อ';
+
+    card.append(media, name, meta, price, btn);
+    return card;
+  }
+
+  function renderProducts() {
+    const shown = activeMood === 'all'
+      ? products
+      : products.filter(p => p.mood === activeMood);
+
+    listEl.innerHTML = '';
+    if (!shown.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'ยังไม่มีสินค้าในหมวดนี้';
+      listEl.appendChild(empty);
+      return;
+    }
+    shown.forEach(p => listEl.appendChild(createCard(p)));
+  }
+
+  buildFilterBar();
+
+  fetch('products.json')
+    .then(res => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(data => {
+      products = data;
+      const wanted = new URLSearchParams(window.location.search).get('mood');
+      const valid = MOODS.some(m => m.key === wanted);
+      setMood(valid ? wanted : 'all');
+    })
+    .catch(err => {
+      console.error(err);
+      listEl.textContent = 'ไม่สามารถโหลดรายการสินค้าได้ กรุณาลองใหม่อีกครั้ง';
+    });
+}
+
+/* ==========================================================
+   2) order.html — prefill from URL + submit to Apps Script
+   ========================================================== */
+
+function initOrderPage() {
+  const form = document.getElementById('orderForm');
+  const itemsEl = document.getElementById('items');
+  const totalEl = document.getElementById('total');
+
+  // Prefill both #items and #total from ?item=...&price=...
+  const params = new URLSearchParams(window.location.search);
+  const item = params.get('item');
+  const price = params.get('price');
+  if (item !== null) setFieldValue(itemsEl, item);
+  if (price !== null) setFieldValue(totalEl, price);
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
+
+    const payload = {
+      customerName: getFieldValue(document.getElementById('customerName')),
+      contact: getFieldValue(document.getElementById('contact')),
+      items: getFieldValue(itemsEl),
+      total: getFieldValue(totalEl),
+      note: getFieldValue(document.getElementById('note'))
+    };
+
+    const submitBtn = form.querySelector('button[type="submit"], input[type="submit"], button:not([type])');
+    if (submitBtn) submitBtn.disabled = true;
+
+    fetch(ORDER_ENDPOINT, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    })
+    .then(() => { window.location.href = 'thankyou.html'; })
+    .catch(error => {
+      console.error(error);
+      alert('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
+      if (submitBtn) submitBtn.disabled = false;
+    });
+  });
+}
+
+/* ==========================================================
+   3) admin.html — read published Google Sheet CSV into a table
+   ========================================================== */
+
+// Minimal CSV parser: handles quoted fields, escaped quotes ("")
+// and line breaks inside quotes. Returns an array of rows.
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1); // strip BOM
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else inQuotes = false;
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field);
+      field = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else {
+      field += ch;
+    }
+  }
+  // last field / row (file without trailing newline)
+  if (field !== '' || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+  // drop completely empty rows
+  return rows.filter(r => r.some(cell => cell.trim() !== ''));
+}
+
+function initAdminPage() {
+  const tbody = document.querySelector('#ordersTable tbody');
+  const COLS = 6; // date, name, contact, items, total, note
+
+  function showMessage(msg) {
+    tbody.innerHTML = '';
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = COLS;
+    td.textContent = msg;
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+
+  showMessage('กำลังโหลดรายการสั่งซื้อ...');
+
+  // cache-buster so the sheet is always fetched fresh
+  const url = ORDERS_CSV_URL + '&t=' + Date.now();
+
+  fetch(url)
+    .then(res => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    })
+    .then(text => {
+      const rows = parseCSV(text);
+      const orders = rows.slice(1); // first row = header
+      if (!orders.length) {
+        showMessage('ยังไม่มีรายการสั่งซื้อ');
+        return;
+      }
+
+      // sheet is appended oldest → newest, so reverse for newest first
+      orders.reverse();
+
+      tbody.innerHTML = '';
+      orders.forEach(r => {
+        const tr = document.createElement('tr');
+        for (let i = 0; i < COLS; i++) {
+          const td = document.createElement('td');
+          let value = (r[i] || '').trim();
+          if (i === 4 && value !== '' && !isNaN(Number(value))) {
+            value = Number(value).toLocaleString('th-TH'); // total
+          }
+          td.textContent = value; // textContent keeps customer input safe
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      });
+    })
+    .catch(err => {
+      console.error(err);
+      showMessage('ไม่สามารถโหลดข้อมูลได้ กรุณาลองใหม่อีกครั้ง');
+    });
+}
